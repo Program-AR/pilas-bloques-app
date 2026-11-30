@@ -22,7 +22,7 @@ export const CreatorSubHeader = ({ children }: { children: React.ReactNode }) =>
             direction='row'
             width='100%'
             alignItems='center'
-            justifyContent={isSmallScreen ? 'space-between' : 'space-between'}
+            justifyContent='space-between'
             maxWidth={isSmallScreen ? '100%' : 'var(--creator-max-width)'}
             sx={{
                 gap: isSmallScreen ? 0.5 : 1,

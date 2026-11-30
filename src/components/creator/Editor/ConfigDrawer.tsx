@@ -5,7 +5,7 @@ import {
     Stack,
     Tab,
     Tabs,
-    TextField,
+    ThemeProvider,
     Typography,
 } from "@mui/material";
 import { KeyboardArrowLeft, KeyboardArrowRight, Close, ArrowBack } from "@mui/icons-material";
@@ -22,6 +22,7 @@ import { SceneGrid } from "./SceneEdition/Grid/SceneGrid";
 import { ToolboxContent, ToolboxState } from "./ChallengeDetailsEdition/ToolBoxEditor/ToolBoxEditor";
 import { IconButtonTooltip } from "./SceneEdition/IconButtonTooltip";
 import { MarkdownEditor } from "./MarkDownEdition/MarkdownEditor";
+import { TitleInput } from "./ChallengeDetailsEdition/TitleInput";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -204,9 +205,9 @@ const InfoTab = () => {
         LocalStorage.saveCreatorChallenge(ch)
     }
 
-    const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setTitle(e.target.value)
-        persist(e.target.value, statement, clue)
+    const handleTitleChange = (newTitle: string) => {
+        setTitle(newTitle)
+        persist(newTitle, statement, clue)
     }
 
     const handleStatementChange = (newStatement: string) => {
@@ -226,13 +227,11 @@ const InfoTab = () => {
                 <Typography variant="caption" fontWeight="bold" letterSpacing={1}>
                     {`${t('drawer.info.titleLabel')}${t(`selection.cards.${actor}.name`)}`}
                 </Typography>
-                <TextField
+                <TitleInput
                     fullWidth
-                    variant="outlined"
                     size="small"
                     value={title}
                     onChange={handleTitleChange}
-                    inputProps={{ maxLength: 38 }}
                 />
             </Stack>
 
@@ -327,12 +326,18 @@ export const ConfigDrawer = ({ open, onClose }: ConfigDrawerProps) => {
                 value={activeTab}
                 onChange={handleTabChange}
                 variant="fullWidth"
-                textColor="primary"
-                indicatorColor="primary"
+                textColor="inherit"
+                indicatorColor="secondary"
                 sx={{
                     borderBottom: `1px solid ${theme.palette.divider}`,
                     '& .MuiTab-root': {
+                        fontSize: '0.7rem',
                         fontWeight: 'bold',
+                        letterSpacing: 0.5,
+                        color: theme.palette.text.primary,
+                    },
+                    '& .Mui-selected': {
+                        color: theme.palette.text.primary,
                     },
                 }}
             >
@@ -340,19 +345,16 @@ export const ConfigDrawer = ({ open, onClose }: ConfigDrawerProps) => {
                     label={t('drawer.tabs.scene')}
                     id="config-tab-0"
                     aria-controls="config-tabpanel-0"
-                    sx={{ fontSize: '0.7rem', fontWeight: 'bold', letterSpacing: 0.5 }}
                 />
                 <Tab
                     label={t('drawer.tabs.blocks')}
                     id="config-tab-1"
                     aria-controls="config-tabpanel-1"
-                    sx={{ fontSize: '0.7rem', fontWeight: 'bold', letterSpacing: 0.5 }}
                 />
                 <Tab
                     label={t('drawer.tabs.info')}
                     id="config-tab-2"
                     aria-controls="config-tabpanel-2"
-                    sx={{ fontSize: '0.7rem', fontWeight: 'bold', letterSpacing: 0.5 }}
                 />
             </Tabs>
 

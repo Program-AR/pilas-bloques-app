@@ -193,7 +193,7 @@
       "titleLabel": "Escribí el título del desafío para ",
       "statementLabel": "Escribí el enunciado del desafío para ",
       "clueLabel": "PISTA (OPCIONAL)",
-      "cluePlaceholder": "Asi se verá tu pista",
+      "cluePlaceholder": "Así se verá tu pista",
       "previewLabel": "Así se verá tu enunciado",
       "previewPlaceholder": "La vista previa del enunciado aparecerá aquí..."
     }
