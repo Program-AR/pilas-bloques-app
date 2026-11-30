@@ -1,9 +1,10 @@
-import { Box, TextField } from "@mui/material";
+import { Box } from "@mui/material";
 import { useState } from "react";
 import { LocalStorage } from "../../../../localStorage";
 import { useTranslation } from "react-i18next";
 import { GenericModalDialog } from "../../../modalDialog/GenericModalDialog";
 import { DetailsEditionButton } from "./DetailsEditionButton";
+import { TitleInput } from "./TitleInput";
 
 
 export const TitleEdition = () => {
@@ -46,14 +47,13 @@ export const TitleEdition = () => {
             <Box style={{ justifyContent:'center'}}>
             
 
-            <TextField
+            <TitleInput
                 sx={{ width: "350px", margin: '0 10px' }}
                 variant="standard"
                 label={t('title.input')}
                 value={titleInProgress}
                 autoFocus
-                onChange={props => setTitleInProgress(props.target.value)}
-                inputProps={{maxLength: 38}}
+                onChange={setTitleInProgress}
             />            
             </Box>
         </GenericModalDialog>
