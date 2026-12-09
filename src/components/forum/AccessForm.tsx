@@ -1,14 +1,19 @@
 import React from "react";
-import { Button, TextField, Alert, Stack, Typography, CircularProgress } from "@mui/material";
+import { Alert, Button, CircularProgress, Stack, TextField } from "@mui/material";
+import { alpha } from "@mui/material/styles";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { useTranslation } from "react-i18next";
 import { useThemeContext } from "../../theme/ThemeContext";
+import { validateForumCode } from "./forumFlowHelpers";
 
 type AccessFormProps = {
   step: "email" | "code";
   email?: string;
+  emailReadOnly?: boolean;
   code?: string;
+  codeLength?: number;
   loading: boolean;
-  warningKey?: string; // i18n key for the warning banner
+  warningMessage?: string;
   onEmailChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onCodeChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onSubmit: () => void;
@@ -17,17 +22,17 @@ type AccessFormProps = {
 export const AccessForm: React.FC<AccessFormProps> = ({
   step,
   email,
+  emailReadOnly = false,
   code,
+  codeLength,
   loading,
-  warningKey,
+  warningMessage,
   onEmailChange,
   onCodeChange,
   onSubmit,
 }) => {
   const { t } = useTranslation("forum");
-  const { theme, darkModeEnabled } = useThemeContext();
-
-  const warning = warningKey ? t(warningKey as any) : null;
+  const { darkModeEnabled } = useThemeContext();
 
   return (
     <form
@@ -37,17 +42,18 @@ export const AccessForm: React.FC<AccessFormProps> = ({
       }}
     >
       <Stack spacing={2.5}>
-        {warning && (
+        {warningMessage && (
           <Alert
             severity="warning"
-            sx={{
-              mb: 2,
-              backgroundColor: darkModeEnabled ? "rgba(255, 182, 0, 0.08)" : "rgba(255, 182, 0, 0.12)",
-              border: `1px solid ${darkModeEnabled ? "rgba(255, 182, 0, 0.3)" : "rgba(255, 182, 0, 0.45)"}`,
+            icon={<InfoOutlinedIcon fontSize="small" color="secondary" />}
+            sx={(muiTheme) => ({
+              backgroundColor: alpha(muiTheme.palette.secondary.main, darkModeEnabled ? 0.08 : 0.12),
+              border: `1px solid ${alpha(muiTheme.palette.secondary.main, darkModeEnabled ? 0.3 : 0.45)}`,
               borderRadius: 2,
-            }}
+              color: muiTheme.palette.text.primary,
+            })}
           >
-            {warning}
+            {warningMessage}
           </Alert>
         )}
 
@@ -56,21 +62,13 @@ export const AccessForm: React.FC<AccessFormProps> = ({
             data-testid="forumEmailInput"
             label={t("enterEmail")}
             type="email"
+            color="secondary"
             required
             fullWidth
             value={email ?? ""}
             onChange={onEmailChange}
-            disabled={loading}
-            autoFocus
-            InputLabelProps={{ sx: { color: theme.palette.text.primary } }}
-            InputProps={{ sx: { color: theme.palette.text.primary } }}
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                "& fieldset": { borderColor: darkModeEnabled ? "rgba(255, 255, 255, 0.3)" : "rgba(0, 0, 0, 0.23)" },
-                "&:hover fieldset": { borderColor: theme.palette.secondary.main },
-                "&.Mui-focused fieldset": { borderColor: theme.palette.secondary.main },
-              },
-            }}
+            disabled={loading || emailReadOnly}
+            autoFocus={!emailReadOnly}
           />
         )}
 
@@ -78,6 +76,7 @@ export const AccessForm: React.FC<AccessFormProps> = ({
           <TextField
             data-testid="forumCodeInput"
             label={t("codeLabel")}
+            color="secondary"
             required
             fullWidth
             value={code ?? ""}
@@ -85,20 +84,11 @@ export const AccessForm: React.FC<AccessFormProps> = ({
             disabled={loading}
             autoFocus
             inputProps={{
-              maxLength: 6,
+              maxLength: codeLength,
               style: {
                 fontSize: 24,
                 letterSpacing: 8,
                 textAlign: "center",
-                color: theme.palette.text.primary,
-              },
-            }}
-            InputLabelProps={{ sx: { color: theme.palette.text.primary } }}
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                "& fieldset": { borderColor: darkModeEnabled ? "rgba(255, 255, 255, 0.3)" : "rgba(0, 0, 0, 0.23)" },
-                "&:hover fieldset": { borderColor: theme.palette.secondary.main },
-                "&.Mui-focused fieldset": { borderColor: theme.palette.secondary.main },
               },
             }}
           />
@@ -108,22 +98,17 @@ export const AccessForm: React.FC<AccessFormProps> = ({
           type="submit"
           data-testid={step === "email" ? "sendCodeButton" : "verifyCodeButton"}
           variant="contained"
-          disabled={loading || (step === "code" && (code ?? "").length < 6)}
-          sx={{
-            py: 1.2,
-            backgroundColor: theme.palette.secondary.main,
-            color: theme.palette.secondary.contrastText,
-            fontWeight: "bold",
-            "&:hover": { backgroundColor: theme.palette.secondary.dark },
-            "&.Mui-disabled": {
-              backgroundColor: darkModeEnabled ? "rgba(255, 255, 255, 0.12)" : "rgba(0, 0, 0, 0.12)",
-              color: darkModeEnabled ? "rgba(255, 255, 255, 0.45)" : "rgba(0, 0, 0, 0.35)",
-            },
-          }}
+          color="secondary"
+          disabled={loading || (step === "code" && validateForumCode(code ?? "", codeLength) !== null)}
+          sx={{ py: 1.2, fontWeight: "bold" }}
         >
           {loading ? (
-            <CircularProgress size={24} sx={{ color: theme.palette.secondary.main }} />
-          ) : step === "email" ? t("sendCode") : t("verifyCode")}
+            <CircularProgress size={24} color="secondary" />
+          ) : step === "email" ? (
+            t("sendCode")
+          ) : (
+            t("verifyCode")
+          )}
         </Button>
       </Stack>
     </form>

@@ -1,5 +1,5 @@
 import { Button, IconButton, Menu, MenuItem, useMediaQuery } from "@mui/material"
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import styles from '../../header/header.module.css';
 import { LoginModal } from "./LoginModal";
@@ -14,20 +14,17 @@ const AVATAR_PATH = "imagenes/avatars/"
 
 export const avatars = Array.from(Array(AVATAR_COUNT).keys()).map((n) => `${AVATAR_PATH}avatar-${n + 1}.png`)
 
-export const isForumDevEnabled = (): boolean => {
+const FORUM_DEV_PARAM_VALUES = new Map<string, boolean>([
+    ['true', true],
+    ['false', false],
+]);
+
+export const getForumDevParamFromUrl = (): boolean | null => {
     try {
-        const checkParam = (searchStr: string) => {
+        const checkParam = (searchStr: string): boolean | null => {
             const params = new URLSearchParams(searchStr);
-            const devForo = params.get('dev_foro') || params.get('foro_dev');
-            if (devForo === 'true' || devForo === '1') {
-                localStorage.setItem('PB_DEV_FORUM_ENABLED', 'true');
-                return true;
-            }
-            if (devForo === 'false' || devForo === '0') {
-                localStorage.removeItem('PB_DEV_FORUM_ENABLED');
-                return false;
-            }
-            return null;
+            const devForo = params.get('dev_foro') ?? params.get('foro_dev') ?? '';
+            return FORUM_DEV_PARAM_VALUES.get(devForo) ?? null;
         };
 
         const fromSearch = checkParam(window.location.search);
@@ -35,14 +32,19 @@ export const isForumDevEnabled = (): boolean => {
 
         const hashIndex = window.location.hash.indexOf('?');
         if (hashIndex !== -1) {
-            const fromHash = checkParam(window.location.hash.slice(hashIndex));
-            if (fromHash !== null) return fromHash;
+            return checkParam(window.location.hash.slice(hashIndex));
         }
 
-        return localStorage.getItem('PB_DEV_FORUM_ENABLED') === 'true' || localStorage.getItem('dev_foro_enabled') === 'true';
+        return null;
     } catch {
-        return false;
+        return null;
     }
+};
+
+export const isForumDevEnabled = (): boolean => {
+    const fromUrl = getForumDevParamFromUrl();
+    if (fromUrl !== null) return fromUrl;
+    return LocalStorage.getForumDevEnabled();
 };
 
 export const SessionButton = () => {
@@ -55,8 +57,16 @@ export const SessionButton = () => {
     const openLoginInMenu = Boolean(anchorElement);
 
     const { isSmallScreen } = useThemeContext()
-    const forumEnabled = isForumDevEnabled();
-    
+    const [forumEnabled, setForumEnabled] = useState<boolean>(isForumDevEnabled);
+
+    useEffect(() => {
+        const fromUrl = getForumDevParamFromUrl();
+        if (fromUrl !== null) {
+            LocalStorage.saveForumDevEnabled(fromUrl);
+            setForumEnabled(fromUrl);
+        }
+    }, []);
+
     const handleButtonClick = (event: React.MouseEvent<HTMLElement>) => {
         if (isLoggedIn() || isSmallScreen) {
             setAnchorElement(event.currentTarget);
