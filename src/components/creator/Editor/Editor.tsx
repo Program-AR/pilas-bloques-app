@@ -5,7 +5,6 @@ import { CreatorContextProvider } from "./CreatorContext";
 import { CreatorSubHeader } from "./EditorSubHeader/CreatorSubHeader";
 import { useTranslation } from "react-i18next";
 import { DiscardChallengeButton } from "./ActionButtons/DiscardChallengeButton";
-import { EmberPreviewButton } from "./ActionButtons/EmberPreviewButton";
 import { PreviewButton } from "./ActionButtons/PreviewButton";
 import { BetaBadge } from "../BetaBadge";
 import { useThemeContext } from "../../../theme/ThemeContext";
@@ -23,8 +22,6 @@ export const CreatorEditor = () => {
 
   const challengeExists = LocalStorage.getCreatorChallenge()
 
-  const shouldShow = process.env.NODE_ENV !== 'production'
-
   useEffect(() => {
     if (!challengeExists) navigate('/creador/seleccionar')
   }, [challengeExists, navigate])
@@ -35,7 +32,7 @@ export const CreatorEditor = () => {
         (<CreatorContextProvider>
           <Stack alignItems="center" height="inherit" sx={{ backgroundColor: theme.palette.background.paper }}>
             <Header CenterComponent={<HeaderText text={t("editor.editorHeader")} />}
-              SubHeader={<EditorSubHeader viewButton={shouldShow ? <EmberPreviewButton /> : undefined} reactViewButton={<PreviewButton />} />} />
+              SubHeader={<EditorSubHeader viewButton={<PreviewButton />} />} />
             <Stack justifyContent="center" height="100%" width="100%" sx={{ maxWidth: 'var(--creator-max-width)', maxHeight: 'var(--creator-max-height)' }}>
               <SceneEdition />
             </Stack>

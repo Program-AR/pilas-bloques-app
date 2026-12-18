@@ -1,6 +1,5 @@
 import { CreatorCard } from './CreateChallengeCard';
 import Button from '@mui/material/Button';
-import { Ember } from "../../emberCommunication";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,7 +13,6 @@ export const ImportChallengeCard = () => {
     const [snackbarOpen, setSnackbarOpen] = useState(false);
 
     const goToChallenge = (challenge: SerializedChallenge) => {
-        Ember.importChallenge(challenge)
         navigate("/desafioImportado", {state: challenge})
     }
 
