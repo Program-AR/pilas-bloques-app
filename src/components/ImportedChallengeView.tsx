@@ -6,7 +6,7 @@ import { Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { PBreadcrumbs } from "./PBreadcrumbs";
 
-export const EMBER_IMPORTED_CHALLENGE_PATH = "desafio/react-imported-challenge"
+export const IMPORTED_CHALLENGE_PATH = "desafio/react-imported-challenge"
 
 
 export const ImportedChallengeView = () => {
@@ -15,7 +15,7 @@ export const ImportedChallengeView = () => {
 
     return <>
         <Header CenterComponent={<ImportedChallengeViewBreadcrumb importedChallenge={importedChallenge} />} />
-        <ChallengeView path={EMBER_IMPORTED_CHALLENGE_PATH} serializedChallenge={importedChallenge} />
+        <ChallengeView path={IMPORTED_CHALLENGE_PATH} serializedChallenge={importedChallenge} />
     </>
 }
 

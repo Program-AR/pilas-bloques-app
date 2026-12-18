@@ -11,15 +11,13 @@
     "url": "http://program.ar"
   },
   "scripts": {
-    "postinstall": "sh scripts/copyEmberPB.sh && node ./scripts/change-pilas-versions.js && node ./scripts/copyMulang.js",
+    "postinstall": "node ./scripts/change-pilas-versions.js && node ./scripts/copyMulang.js",
     "test": "jest",
     "test:cy": "npx cypress open",
-    "prestart": " [ -d node_modules/.vite/deps ] && rm node_modules/.vite/deps/*; node scripts/setEmberRoot.js public/emberPB ''",
+    "prestart": " [ -d node_modules/.vite/deps ] && rm -rf node_modules/.vite/deps/* || true",
     "start": "vite",
     "start:host": "vite --host",
-    "start:emberDev": "sh ./scripts/localEmber.sh",
     "start:electron": "electron ./dist",
-    "prebuild": "node scripts/setEmberRoot.js public/emberPB ''",
     "build": "tsc && vite build",
     "pack:linux_deb": "bash ./scripts/package.sh -linux_deb",
     "pack:linux_zip": "bash ./scripts/package.sh -linux_zip",
@@ -163,47 +161,6 @@
     "electron-installer-debian": "^3.2.0"
   },
   "main": "electron.js",
-  "ember-electron": {
-    "WHAT IS THIS?": "Please see the README.md",
-    "copy-files": [
-      "electron.js",
-      "package.json"
-    ],
-    "name": null,
-    "platform": null,
-    "arch": null,
-    "version": null,
-    "app-bundle-id": null,
-    "app-category-type": null,
-    "app-copyright": null,
-    "app-version": null,
-    "asar": null,
-    "asar-unpack": null,
-    "asar-unpack-dir": null,
-    "build-version": null,
-    "cache": null,
-    "extend-info": null,
-    "extra-resource": null,
-    "helper-bundle-id": null,
-    "icon": null,
-    "ignore": null,
-    "out": null,
-    "osx-sign": {
-      "identity": null,
-      "entitlements": null,
-      "entitlements-inherit": null
-    },
-    "overwrite": null,
-    "prune": null,
-    "strict-ssl": null,
-    "version-string": {
-      "CompanyName": null,
-      "FileDescription": null,
-      "OriginalFilename": null,
-      "ProductName": null,
-      "InternalName": null
-    }
-  },
   "release-it": {
     "github": {
       "release": true,

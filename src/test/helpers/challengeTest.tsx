@@ -7,7 +7,7 @@ import i18n from '../../i18n'
 import { setXml } from '../../components/blockly/blockly'
 import { Scene, SerializedChallenge } from '../../components/serializedChallenge'
 import { LocalStorage } from '../../localStorage'
-import { EMBER_IMPORTED_CHALLENGE_PATH } from '../../components/ImportedChallengeView'
+import { IMPORTED_CHALLENGE_PATH } from '../../components/ImportedChallengeView'
 
 type ChallengeTestOptions = {
   solucion: string
@@ -137,7 +137,7 @@ export const testCustomChallengeAtColumn = (name: string, scene: Scene, solution
     LocalStorage.saveCreatorChallenge(customChallenge(scene, solution))
     mount(
       <ThemeContextProvider>
-        <ChallengeView path={EMBER_IMPORTED_CHALLENGE_PATH} />
+        <ChallengeView path={IMPORTED_CHALLENGE_PATH} />
       </ThemeContextProvider>
     )
     executeChallengeWithEval('pilas.escena_actual().automata.casillaActual().nroColumna', column)

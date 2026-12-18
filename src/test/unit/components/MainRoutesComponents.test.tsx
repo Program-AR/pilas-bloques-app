@@ -1,6 +1,7 @@
 import { About } from "../../../components/about/About"
 import { BookView } from "../../../components/book/BookView"
-import { ChallengeById, ChallengeByName } from "../../../components/EmberChallengeView"
+import { ChallengeByName } from "../../../components/ChallengeByName"
+import { ChallengeView } from "../../../components/challengeView/ChallengeView"
 import { CreatorEditor } from "../../../components/creator/Editor/Editor"
 import { ActorSelection } from "../../../components/creator/ActorSelection/ActorSelection"
 import { Home } from "../../../components/home/Home"
@@ -13,7 +14,7 @@ test('Renders home without errors', async () => {
   expect(() => renderComponent(<Home />)).not.toThrow()
 })
 test('Renders a challenge without errors', async () => {
-  expect(() => renderComponent(<ChallengeById/>, '/desafio/:id', '1001')).not.toThrow()
+  expect(() => renderComponent(<ChallengeView/>, '/desafio/:id', '1001')).not.toThrow()
 })
 
 test('Renders the book challenge list without errors', async () => {
@@ -32,12 +33,12 @@ test('Throws error on render challenge by unknown name', async () => {
 })
 
 test('Renders legacy challenges without errors', async () => {
-  expect(() => renderComponent(<ChallengeById/>, '/desafio/:id', '3')).not.toThrow()
+  expect(() => renderComponent(<ChallengeView/>, '/desafio/:id', '3')).not.toThrow()
 })
 
 test('Throws error on non existing challenge Id', async () => {
   expectToThrow(
-    () => renderComponent(<ChallengeById/>, '/desafio/:id', '99'),
+    () => renderComponent(<ChallengeView/>, '/desafio/:id', '99'),
     "Challenge with id \"99\" does not exist"
   )
 })
