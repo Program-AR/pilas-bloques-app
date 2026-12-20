@@ -11,6 +11,7 @@
 # production
 /build
 /public/emberPB
+/public/blockly-media
 /binaries
 /dist
 
