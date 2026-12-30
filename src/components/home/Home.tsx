@@ -7,7 +7,6 @@ import { Footer } from "../footer/Footer";
 import { Header, HeaderText } from "../header/Header";
 import styles from './home.module.css';
 import { CreatorCards } from "./CreatorCard";
-import { PBDHomeButton } from "../pbd/PBDHomeButton"; // FIX TEMPORAL PBD
 
 const RegisterButton: React.FC = () => {
     const { t } = useTranslation("home");
@@ -37,7 +36,6 @@ export const Home = () => {
             <Container className={styles.logo} maxWidth="sm"><img src="imagenes/pblogo-whiteborder.svg" alt="pilas bloques logo" /></Container>
             <Typography className={styles.title} variant="h5">{t("title")}</Typography>
             <RegisterButton />
-            <PBDHomeButton />
             <BookCards />
             <Divider style={{ width: '90%', borderColor: 'white' }} />
             <CreatorCards />
