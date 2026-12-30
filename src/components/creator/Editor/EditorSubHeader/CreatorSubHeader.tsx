@@ -14,7 +14,7 @@ export const CreatorSubHeader = ({ children }: { children: React.ReactNode }) =>
             width: '100%',
             maxWidth: '100vw',
             overflowX: 'hidden',
-            px: isSmallScreen ? 0.5 : 0,
+            px: isSmallScreen ? 1 : 0,
             flexShrink: 0,
         }}
     >

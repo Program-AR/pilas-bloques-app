@@ -1,5 +1,5 @@
 import { ContentCopy, Delete } from "@mui/icons-material";
-import { Button, ButtonProps, Stack, Typography, useMediaQuery } from "@mui/material";
+import { Button, ButtonProps, Stack, Typography } from "@mui/material";
 import { GenericModalDialog } from "../../../../modalDialog/GenericModalDialog";
 import { useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -74,14 +74,19 @@ const GridOptionButton = (props: GridOptionButtonProps & ButtonProps) => {
 
     return <>
         {isSmallScreen ?
-            <IconButtonTooltip onClick={props.onClick} icon={props.startIcon} tooltip={props.tooltip} />
+            <IconButtonTooltip
+                data-testid={`${props.testid}-map-button`}
+                onClick={props.onClick}
+                icon={props.startIcon}
+                tooltip={props.tooltip}
+            />
             :
             <Button
                 {...props}
                 data-testid={`${props.testid}-map-button`}
                 variant="outlined"
                 style={{ width: '100%', textTransform: "none" }}>
-                {isSmallScreen ? "" : props.tooltip}
+                {props.tooltip}
             </Button>
         }
     </>

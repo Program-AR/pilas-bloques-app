@@ -7,7 +7,6 @@ import { useTranslation } from "react-i18next";
 import { DiscardChallengeButton } from "./ActionButtons/DiscardChallengeButton";
 import { EmberPreviewButton } from "./ActionButtons/EmberPreviewButton";
 import { PreviewButton } from "./ActionButtons/PreviewButton";
-import { BetaBadge } from "../BetaBadge";
 import { useThemeContext } from "../../../theme/ThemeContext";
 import { useNavigate } from "react-router-dom";
 import { LocalStorage } from "../../../localStorage";
@@ -51,12 +50,10 @@ export const CreatorEditor = () => {
               SubHeader={<EditorSubHeader viewButton={shouldShow ? <EmberPreviewButton /> : undefined} reactViewButton={<PreviewButton />} />} />
 
             {isSmallScreen
-              // ── Mobile: full-height vertical layout ──────────────────────
               ? <VerticalEditorView />
-              // ── Desktop: original horizontal layout ──────────────────────
               : <Stack justifyContent="center" height="100%" width="100%" sx={{ maxWidth: 'var(--creator-max-width)', maxHeight: 'var(--creator-max-height)' }}>
-                  <SceneEdition />
-                </Stack>
+                <SceneEdition />
+              </Stack>
             }
           </Stack>
         </CreatorContextProvider>
