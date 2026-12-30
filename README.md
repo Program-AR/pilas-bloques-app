@@ -61,7 +61,6 @@ La aplicación fue desarrollada con Create React App, y luego realizado el "ejec
 Otros:
 
 - `npm run start:electron` - Empaqueta la aplicación con Electron y la ejecuta (para desarrollo)
-- `npm run start:emberDev` - Levanta la aplicación compilando Ember en una carpeta paralela. Para ser usada cuando se desarrolla en esa subaplicación.
 - `npm run pack:linux` (y `pack:osx`, `pack:win`) - Genera los instaladores para cada sistema operativo. Antes hacer un `build`. Ver `npm run release`.
 - `npm run release` - Versiona y taggea la aplicación. Al hacerlo, el CI se encarga de generar todos los instaladores y los sube a Github.
 

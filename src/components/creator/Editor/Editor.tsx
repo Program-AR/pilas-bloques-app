@@ -5,7 +5,6 @@ import { CreatorContextProvider } from "./CreatorContext";
 import { CreatorSubHeader } from "./EditorSubHeader/CreatorSubHeader";
 import { useTranslation } from "react-i18next";
 import { DiscardChallengeButton } from "./ActionButtons/DiscardChallengeButton";
-import { EmberPreviewButton } from "./ActionButtons/EmberPreviewButton";
 import { PreviewButton } from "./ActionButtons/PreviewButton";
 import { useThemeContext } from "../../../theme/ThemeContext";
 import { useNavigate } from "react-router-dom";
@@ -22,8 +21,6 @@ export const CreatorEditor = () => {
   const navigate = useNavigate()
 
   const challengeExists = LocalStorage.getCreatorChallenge()
-
-  const shouldShow = process.env.NODE_ENV !== 'production'
 
   useEffect(() => {
     if (!challengeExists) navigate('/creador/seleccionar')
@@ -47,8 +44,7 @@ export const CreatorEditor = () => {
             }}
           >
             <Header CenterComponent={<HeaderText text={t("editor.editorHeader")} />}
-              SubHeader={<EditorSubHeader viewButton={shouldShow ? <EmberPreviewButton /> : undefined} reactViewButton={<PreviewButton />} />} />
-
+              SubHeader={<EditorSubHeader viewButton={<PreviewButton />} />} />
             {isSmallScreen
               ? <VerticalEditorView />
               : <Stack justifyContent="center" height="100%" width="100%" sx={{ maxWidth: 'var(--creator-max-width)', maxHeight: 'var(--creator-max-height)' }}>
@@ -65,13 +61,11 @@ export const CreatorEditor = () => {
 
 type EditorSubHeaderProps = {
   viewButton: React.ReactNode
-  reactViewButton?: React.ReactNode
 }
 
 export const EditorSubHeader = (props: EditorSubHeaderProps) =>
   <CreatorSubHeader>
     <DiscardChallengeButton />
     {props.viewButton}
-    {props.reactViewButton}
     <ShareButton />
   </CreatorSubHeader>

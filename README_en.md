@@ -63,7 +63,6 @@ The app was built using Create React App and then ejected. The main scripts are 
 Other commands:
 
 - `npm run start:electron` - Packs with Electron and runs app. Dev only.
-- `npm run start:emberDev` - Replaces `npm start`. To be used when developing in Ember subapp.
 - `npm run pack:linux` (and `pack:osx`, `pack:win`) - Generates installers for each OS. Run `npm run build` beforehand. See `npm run release`.
 - `npm run release` - Version and tag the app. After the push, the CI will automatically generate the installers and upload them to Github.
 

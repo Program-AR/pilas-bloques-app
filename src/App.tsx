@@ -4,7 +4,7 @@ import './App.css';
 import { createHashRouter, RouterProvider, Outlet } from "react-router-dom";
 import { Home } from './components/home/Home';
 import { PBError } from './components/pageNotFound/PBError';
-import { ChallengeById, ChallengeByName } from './components/EmberChallengeView';
+import { ChallengeByName } from './components/ChallengeByName';
 import { BookView } from './components/book/BookView';
 import { ImportedChallengeView } from './components/ImportedChallengeView';
 import { About } from './components/about/About';
@@ -16,12 +16,11 @@ import { CreatorEditor } from './components/creator/Editor/Editor';
 import { useLocation } from 'react-router-dom';
 import ReactGA from "react-ga4";
 import { CreatorViewMode } from './components/creator/Editor/CreatorViewMode';
-import { EmberCreatorViewMode } from './components/creator/Editor/EmberCreatorViewMode';
+
 import { useThemeContext } from './theme/ThemeContext';
 import { SharedChallengeView } from './components/creator/SharedChallengeView';
 import { PilasBloquesApi } from './pbApi';
 import { ChallengeView } from './components/challengeView/ChallengeView';
-import { PBSession } from './pbSession';
 import { PBD_PATH, PBDView } from './components/pbd/PBDView'; // FIX TEMPORAL PBD
 
 const AnalyticsComponent = () => {
@@ -63,15 +62,7 @@ const router = createHashRouter([{
     element: <ChallengeView/>,
     errorElement: <PBError />
   },
-  {
-    path: "/desafioEmber/:id",
-    element: <ChallengeById/>,
-    errorElement: <PBError />,
-    loader: async() => {
-      await PBSession.saveUserIP()
-      return null
-    }
-  },
+
   {
     path: "/desafios/:challengeName",
     element: <ChallengeByName />,
@@ -118,10 +109,6 @@ const router = createHashRouter([{
   {
     path: "/creador/ver",
     element: <CreatorViewMode/>
-  },
-  {
-    path: "/creador/verEmber",
-    element: <EmberCreatorViewMode/>
   },
   {
     path: "*",

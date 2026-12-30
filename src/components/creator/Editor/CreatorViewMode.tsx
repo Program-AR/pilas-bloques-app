@@ -1,6 +1,6 @@
 import { Typography } from "@mui/material"
 import { LocalStorage } from "../../../localStorage"
-import { EMBER_IMPORTED_CHALLENGE_PATH } from "../../ImportedChallengeView"
+import { IMPORTED_CHALLENGE_PATH } from "../../ImportedChallengeView"
 import { Header, HeaderText } from "../../header/Header"
 import { SerializedChallenge } from "../../serializedChallenge"
 import { useTranslation } from "react-i18next"
@@ -16,7 +16,6 @@ export const CreatorViewMode = () => {
 
   const challengeBeingEdited: SerializedChallenge = LocalStorage.getCreatorChallenge()!
 
-  //Ember.importChallenge(challengeBeingEdited)
   const navigate = useNavigate()
 
   const challengeExists = LocalStorage.getCreatorChallenge()
@@ -29,7 +28,7 @@ export const CreatorViewMode = () => {
     {challengeExists ?
       (<CreatorContextProvider>
         <Header CenterComponent={<CreatorViewHeader title={challengeBeingEdited.title} />} SubHeader={<EditorSubHeader viewButton={<ReturnToEditionButton />} />} />
-        <ChallengeView height='calc(95% - var(--creator-subheader-height))' path={EMBER_IMPORTED_CHALLENGE_PATH} />
+        <ChallengeView height='calc(95% - var(--creator-subheader-height))' path={IMPORTED_CHALLENGE_PATH} />
 
       </CreatorContextProvider>
       ) : <></>}

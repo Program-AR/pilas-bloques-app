@@ -39,10 +39,12 @@ export const ChallengeView = ({ path, height, serializedChallenge }: ChallengeVi
   var { id } = useParams()
   const { theme } = useThemeContext()
 
+  const impChallenge: boolean = !!path?.includes("react-imported-challenge")
+
+  const pathToChallenge: PathToChallenge | null = !impChallenge ? getPathToChallenge(currentIdFor(Number(id))) : null
+
   // TODO Es necesario traerse en challenges.json los statement.decription y statement.clue con sus traducciones para cada desafio
   const { t } = useTranslation('challenges')
-
-  const impChallenge: boolean = !!path?.includes("react-imported-challenge")
 
   const serializedChallengeToChallenge = (sc: SerializedChallenge): Challenge => (
     {
@@ -57,8 +59,6 @@ export const ChallengeView = ({ path, height, serializedChallenge }: ChallengeVi
       imageURL: () => `imagenes/sceneImages/${sc.scene.type}/tool.png`
     }
   )
-
-  const pathToChallenge: PathToChallenge | null = !impChallenge ? getPathToChallenge(currentIdFor(Number(id))) : null
 
   // serializedChallenge prop takes priority (e.g. ImportedChallengeView passes location.state).
   // Fall back to LocalStorage for the creator's preview flow (/creador/ver).

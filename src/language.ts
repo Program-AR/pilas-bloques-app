@@ -1,5 +1,4 @@
 import i18next from "i18next";
-import { Ember } from "./emberCommunication";
 import { LocalStorage } from "./localStorage";
 
 export type LanguageCode = string
@@ -29,5 +28,4 @@ export const availableLanguages: InternalizationLanguage[] = [
 export const changeLanguage = (selectedLanguage: InternalizationLanguage) => {
   i18next.changeLanguage(selectedLanguage.languageCode)
   LocalStorage.saveSelectedLocale(selectedLanguage.languageCode)
-  Ember.changeLanguage(selectedLanguage)
 }

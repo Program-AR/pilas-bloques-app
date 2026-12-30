@@ -2,7 +2,6 @@ import { createTheme, Theme, useMediaQuery } from "@mui/material";
 import { createContext, FC, PropsWithChildren, useContext, useEffect, useMemo, useState } from "react";
 import { getDesignTokens } from "./theme";
 import { LocalStorage } from "../localStorage";
-import { Ember } from "../emberCommunication";
 import * as Blockly from 'blockly/core'
 
 const BlocklyClassicTheme = Blockly.Theme.defineTheme('classicBlockly', {
@@ -73,7 +72,6 @@ export const ThemeContextProvider: FC<PropsWithChildren> = ({ children }) => {
     useEffect(() =>{
         LocalStorage.saveDarkMode(darkModeEnabled)
         LocalStorage.saveSimpleReadMode(simpleReadModeEnabled)
-        Ember.refreshIframe()
 
     }, [darkModeEnabled, simpleReadModeEnabled])
     
