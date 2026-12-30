@@ -11,7 +11,7 @@
     "url": "http://program.ar"
   },
   "scripts": {
-    "postinstall": "sh scripts/copyEmberPB.sh && node ./scripts/change-pilas-versions.js && node ./scripts/copyMulang.js",
+    "postinstall": "sh scripts/copyEmberPB.sh && node ./scripts/change-pilas-versions.js && node ./scripts/copyMulang.js && node ./scripts/copyBlocklyMedia.js",
     "test": "jest",
     "test:cy": "npx cypress open",
     "prestart": " [ -d node_modules/.vite/deps ] && rm node_modules/.vite/deps/*; node scripts/setEmberRoot.js public/emberPB ''",
