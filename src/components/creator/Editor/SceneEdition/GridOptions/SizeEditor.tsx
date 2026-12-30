@@ -4,12 +4,13 @@ import { useTranslation } from "react-i18next"
 import { CreatorContext } from "../../CreatorContext"
 import { INITIAL_ROW, EMPTY, relocateActorIfRemoved } from "../mapUtils"
 import { IncDecButtons } from "./IncDecButtons"
+import { getGridWidthStyle } from "../Grid/SceneGrid"
 
 export type StyleGridProps = {
-    setStyleGrid: (style: CSSProperties) => void
+    setStyleGrid?: (style: CSSProperties) => void
 }
 
-export const SizeEditor = (props: StyleGridProps) => {
+export const SizeEditor = ({ setStyleGrid }: StyleGridProps) => {
     const { t } = useTranslation("creator")
 
     const { currentMap, setCurrentMap } = useContext(CreatorContext)
@@ -45,22 +46,23 @@ export const SizeEditor = (props: StyleGridProps) => {
     }
 
     const updateStyleGrid = useCallback(() => {
-        const widthValue = ((columns / rows) * 65).toFixed(0) + '%';
+        if (!setStyleGrid) return
+        const style = getGridWidthStyle(rows, columns)
+        const widthValue = String(style.width ?? '')
         if (width !== widthValue) {
             setWidth(widthValue)
-            props.setStyleGrid({width: widthValue})
+            setStyleGrid(style)
         }
-    }, [props, width, columns, rows])
+    }, [setStyleGrid, width, columns, rows])
 
     useEffect(() => {
         updateStyleGrid()
-    }, [props, updateStyleGrid]);
+    }, [updateStyleGrid]);
 
-    
     return (
-            <Stack>
-                <IncDecButtons add={addRow} remove={removeRow} value={rows} min={1} max={10} label={t("scene.numRows")} testId="row" data-testid="map-row" />
-                <IncDecButtons add={addColumn} remove={removeColumn} value={columns} min={1} max={8} label={t("scene.numCols")} testId="col" data-testid="map-col" />
-            </Stack>
+        <Stack>
+            <IncDecButtons add={addRow} remove={removeRow} value={rows} min={1} max={10} label={t("scene.numRows")} testId="row" data-testid="map-row" />
+            <IncDecButtons add={addColumn} remove={removeColumn} value={columns} min={1} max={8} label={t("scene.numCols")} testId="col" data-testid="map-col" />
+        </Stack>
     )
 }

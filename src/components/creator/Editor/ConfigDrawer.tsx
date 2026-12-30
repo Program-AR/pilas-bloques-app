@@ -5,33 +5,32 @@ import {
     Stack,
     Tab,
     Tabs,
-    ThemeProvider,
     Typography,
 } from "@mui/material";
 import { KeyboardArrowLeft, KeyboardArrowRight, Close, ArrowBack } from "@mui/icons-material";
 import ExtensionIcon from '@mui/icons-material/Extension';
-import { useContext, useState } from "react";
+import { Suspense, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LocalStorage } from "../../../localStorage";
-import { defaultChallenge, SerializedChallenge } from "../../serializedChallenge";
 import { CreatorContext } from "./CreatorContext";
 import { useThemeContext } from "../../../theme/ThemeContext";
+import { PBProgress } from "../../PBProgress";
 import { SizeEditor } from "./SceneEdition/GridOptions/SizeEditor";
 import { ScenarioEditionButtons } from "./SceneEdition/GridOptions/ScenarioEditionButtons";
 import { SceneGrid } from "./SceneEdition/Grid/SceneGrid";
-import { ToolboxContent, ToolboxState } from "./ChallengeDetailsEdition/ToolBoxEditor/ToolBoxEditor";
+import { ToolboxContent, useToolboxEdition } from "./ChallengeDetailsEdition/ToolBoxEditor/ToolBoxEditor";
 import { IconButtonTooltip } from "./SceneEdition/IconButtonTooltip";
 import { MarkdownEditor } from "./MarkDownEdition/MarkdownEditor";
 import { TitleInput } from "./ChallengeDetailsEdition/TitleInput";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
+import {
+    getCreatorChallengeOrDefault,
+    saveCreatorStatement,
+    saveCreatorTitle,
+} from "./ChallengeDetailsEdition/challengeDetailsStorage";
 
 type ConfigDrawerProps = {
     open: boolean
     onClose: () => void
 }
-
-// ─── Tab panel helper ─────────────────────────────────────────────────────────
 
 type TabPanelProps = {
     children: React.ReactNode
@@ -45,12 +44,20 @@ const TabPanel = ({ children, value, index }: TabPanelProps) =>
         hidden={value !== index}
         id={`config-tabpanel-${index}`}
         aria-labelledby={`config-tab-${index}`}
-        sx={{ flex: 1, overflowY: 'auto', p: 2 }}
+        sx={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+            p: 2,
+            display: value === index ? 'block' : 'none',
+        }}
     >
-        {value === index && children}
+        {value === index && (
+            <Suspense fallback={<PBProgress />}>
+                {children}
+            </Suspense>
+        )}
     </Box>
-
-// ─── Section header (matches the reference design) ───────────────────────────
 
 type SectionHeaderProps = {
     icon: React.ReactNode
@@ -73,8 +80,6 @@ const SceneTab = () => {
     const { t } = useTranslation('creator')
     const { theme } = useThemeContext()
     const { index, maps, setIndex } = useContext(CreatorContext)
-
-    const [styleGrid, setStyleGrid] = useState<React.CSSProperties>({})
 
     const isFirstMap = index === 0
     const isLastMap = index === maps.length - 1
@@ -110,16 +115,15 @@ const SceneTab = () => {
                     disabled={isLastMap}
                     sx={{ visibility: isLastMap ? 'hidden' : 'visible' }}
                 />
-                {/* Duplicate / Delete */}
                 <ScenarioEditionButtons />
             </Stack>
 
             {/* Grid size controls */}
-            <SizeEditor setStyleGrid={setStyleGrid} />
+            <SizeEditor />
 
             {/* Mini grid preview */}
             <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}>
-                <SceneGrid styling={styleGrid} />
+                <SceneGrid />
             </Box>
         </Stack>
     )
@@ -129,35 +133,14 @@ const SceneTab = () => {
 
 const BlocksTab = () => {
     const { t } = useTranslation('creator')
-
-    const storageChallenge = LocalStorage.getCreatorChallenge()
-    const challenge: SerializedChallenge = storageChallenge ?? defaultChallenge('Duba')
-
-    const currentToolBox = challenge.toolbox.blocks
-    const [toolBoxItems, setToolBoxItems] = useState<string[]>(currentToolBox)
-    const toolboxState = new ToolboxState(challenge, toolBoxItems)
-
-    const currentIsCategorized = challenge.toolbox.categorized
-    const [isCategorized, setIsCategorized] = useState(
-        currentIsCategorized || toolboxState.categorizationShouldBeForced()
-    )
-
-    // Persist to LocalStorage
-    const persist = (items: string[], categorized: boolean) => {
-        challenge.toolbox.blocks = items
-        challenge.toolbox.categorized = categorized || toolboxState.categorizationShouldBeForced()
-        LocalStorage.saveCreatorChallenge(challenge)
-    }
-
-    const handleSetToolBoxItems = (items: string[]) => {
-        setToolBoxItems(items)
-        persist(items, isCategorized)
-    }
-
-    const handleSetIsCategorized = (val: boolean) => {
-        setIsCategorized(val)
-        persist(toolBoxItems, val)
-    }
+    const {
+        challenge,
+        toolboxState,
+        toolBoxItems,
+        setToolBoxItems,
+        isCategorized,
+        setIsCategorized,
+    } = useToolboxEdition({ autoSave: true })
 
     return (
         <Stack spacing={2}>
@@ -169,9 +152,9 @@ const BlocksTab = () => {
             <ToolboxContent
                 toolboxState={toolboxState}
                 toolBoxItems={toolBoxItems}
-                setToolBoxItems={handleSetToolBoxItems}
+                setToolBoxItems={setToolBoxItems}
                 isCategorized={isCategorized}
-                setIsCategorized={handleSetIsCategorized}
+                setIsCategorized={setIsCategorized}
                 challenge={challenge}
             />
         </Stack>
@@ -183,41 +166,26 @@ const BlocksTab = () => {
 const InfoTab = () => {
     const { t } = useTranslation('creator')
 
-    const storageChallenge = LocalStorage.getCreatorChallenge()
-    const challenge: SerializedChallenge = storageChallenge ?? defaultChallenge('Duba')
+    const challenge = getCreatorChallengeOrDefault()
     const actor = challenge.scene.type
 
     const [title, setTitle] = useState(challenge.title)
     const [statement, setStatement] = useState(challenge.statement.description)
     const [clue, setClue] = useState<string | undefined>(challenge.statement.clue)
 
-    // Live-persist as the user types (mirrors TitleEdition / StatementEdition behaviour)
-    const persist = (
-        nextTitle: string,
-        nextStatement: string,
-        nextClue: string | undefined
-    ) => {
-        const ch = LocalStorage.getCreatorChallenge()
-        if (!ch) return
-        ch.title = nextTitle
-        ch.statement.description = nextStatement
-        ch.statement.clue = nextClue
-        LocalStorage.saveCreatorChallenge(ch)
-    }
-
     const handleTitleChange = (newTitle: string) => {
         setTitle(newTitle)
-        persist(newTitle, statement, clue)
+        saveCreatorTitle(newTitle)
     }
 
     const handleStatementChange = (newStatement: string) => {
         setStatement(newStatement)
-        persist(title, newStatement, clue)
+        saveCreatorStatement(newStatement, clue)
     }
 
     const handleClueChange = (newClue?: string) => {
         setClue(newClue)
-        persist(title, statement, newClue)
+        saveCreatorStatement(statement, newClue)
     }
 
     return (
@@ -225,17 +193,18 @@ const InfoTab = () => {
             {/* Title */}
             <Stack spacing={0.5}>
                 <Typography variant="caption" fontWeight="bold" letterSpacing={1}>
-                    {`${t('drawer.info.titleLabel')}${t(`selection.cards.${actor}.name`)}`}
+                    {`${t('title.title')}${t(`selection.cards.${actor}.name`)}`}
                 </Typography>
                 <TitleInput
                     fullWidth
                     size="small"
+                    label={t('title.input')}
                     value={title}
                     onChange={handleTitleChange}
                 />
             </Stack>
 
-            {/* Statement and Clue edition + live preview (same component as StatementEdition.tsx) */}
+            {/* Statement and Clue edition + live preview */}
             <MarkdownEditor
                 statement={statement}
                 clue={clue}
@@ -263,37 +232,17 @@ export const ConfigDrawer = ({ open, onClose }: ConfigDrawerProps) => {
             open={open}
             onClose={onClose}
             sx={{
-                zIndex: (theme) => theme.zIndex.drawer + 2,
-                '& .MuiDrawer-paper': {
-                    width: '100%',
-                    maxWidth: '100vw',
-                    height: '100%',
-                    minHeight: '100dvh',
-                    maxHeight: '100dvh',
-                    top: 0,
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    borderRadius: 0,
-                    boxSizing: 'border-box',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    paddingBottom: 'env(safe-area-inset-bottom)',
-                    backgroundColor: theme.palette.background.default,
-                },
+                zIndex: (muiTheme) => muiTheme.zIndex.drawer + 2,
             }}
             PaperProps={{
                 sx: {
-                    width: '100%',
+                    width: { xs: '100%', sm: 460 },
                     maxWidth: '100vw',
                     height: '100%',
                     minHeight: '100dvh',
                     maxHeight: '100dvh',
-                    top: 0,
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
                     borderRadius: 0,
+                    boxSizing: 'border-box',
                     display: 'flex',
                     flexDirection: 'column',
                     paddingBottom: 'env(safe-area-inset-bottom)',
@@ -309,14 +258,14 @@ export const ConfigDrawer = ({ open, onClose }: ConfigDrawerProps) => {
                 sx={{ px: 2, pt: 2, pb: 1 }}
             >
                 <Stack direction="row" alignItems="center" spacing={1}>
-                    <IconButton onClick={onClose} size="small" aria-label="back" color="inherit">
+                    <IconButton onClick={onClose} size="small" aria-label={t('mapNavigation.prev') ?? undefined} color="inherit">
                         <ArrowBack />
                     </IconButton>
                     <Typography variant="h6" fontWeight="bold">
                         {t('drawer.title')}
                     </Typography>
                 </Stack>
-                <IconButton onClick={onClose} size="small" aria-label="close" color="inherit">
+                <IconButton onClick={onClose} size="small" aria-label="close" data-testid="close-config-drawer" color="inherit">
                     <Close />
                 </IconButton>
             </Stack>
@@ -358,18 +307,16 @@ export const ConfigDrawer = ({ open, onClose }: ConfigDrawerProps) => {
                 />
             </Tabs>
 
-            {/* ── Tab content (scrollable area) ── */}
-            <Box sx={{ flex: 1, overflowY: 'auto' }}>
-                <TabPanel value={activeTab} index={0}>
-                    <SceneTab />
-                </TabPanel>
-                <TabPanel value={activeTab} index={1}>
-                    <BlocksTab />
-                </TabPanel>
-                <TabPanel value={activeTab} index={2}>
-                    <InfoTab />
-                </TabPanel>
-            </Box>
+            {/* ── Tab content (single scrollable area per active panel) ── */}
+            <TabPanel value={activeTab} index={0}>
+                <SceneTab />
+            </TabPanel>
+            <TabPanel value={activeTab} index={1}>
+                <BlocksTab />
+            </TabPanel>
+            <TabPanel value={activeTab} index={2}>
+                <InfoTab />
+            </TabPanel>
         </Drawer>
     )
 }
