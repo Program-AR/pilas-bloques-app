@@ -5,14 +5,12 @@ import { useTranslation } from "react-i18next";
 import { GenericModalDialog } from "../../../../modalDialog/GenericModalDialog";
 import { PROCEDURE_CATEGORY } from "../../SceneEdition/mapUtils";
 import { DetailsEditionButton } from "../DetailsEditionButton";
-import { Stack } from "@mui/material";
+import { Stack, SxProps, Theme } from "@mui/material";
 import { BlocksSelector, CategorizedToggle } from "./BlocksSelector";
 import { ToolboxPreview } from "./ToolboxPreview";
 import { availableBlocksFor, categories } from "../../../../blockly/blocks";
 import { PBCard } from "../../../../PBCard";
-import { useThemeContext } from "../../../../../theme/ThemeContext";
 
-// ─── Inline content, exported for reuse in ConfigDrawer ───────────────────────
 type ToolboxContentProps = {
     toolboxState: ToolboxState
     toolBoxItems: string[]
@@ -20,6 +18,7 @@ type ToolboxContentProps = {
     isCategorized: boolean
     setIsCategorized: (val: boolean) => void
     challenge: SerializedChallenge
+    sx?: SxProps<Theme>
 }
 
 export const ToolboxContent = ({
@@ -29,45 +28,99 @@ export const ToolboxContent = ({
     isCategorized,
     setIsCategorized,
     challenge,
-}: ToolboxContentProps) => {
-    const { isSmallScreen } = useThemeContext()
-    const [contentHeight,] = useState(window.innerHeight * 0.6)
+    sx,
+}: ToolboxContentProps) => (
+    <PBCard sx={{ display: "flex", maxWidth: 'inherit', flexDirection: "column", padding: "5px", ...sx }}>
+        <CategorizedToggle
+            toolboxState={toolboxState}
+            isCategorized={isCategorized}
+            setIsCategorized={setIsCategorized}
+        />
+        <BlocksSelector
+            toolboxState={toolboxState}
+            setToolBoxItems={setToolBoxItems}
+            toolBoxItems={toolBoxItems}
+            availableBlocks={availableBlocksFor(challenge.scene.type)}
+        />
+    </PBCard>
+)
 
-    return (
-        < >
-            <PBCard sx={{ display: "flex", maxWidth: 'inherit', flexDirection: "column", padding: "5px", maxHeight: `${contentHeight}px` }}>
-                <CategorizedToggle toolboxState={toolboxState} isCategorized={isCategorized} setIsCategorized={setIsCategorized} />
-                <BlocksSelector toolboxState={toolboxState} setToolBoxItems={setToolBoxItems} toolBoxItems={toolBoxItems} availableBlocks={availableBlocksFor(challenge!.scene.type)} />
-            </PBCard>
-            {/* <ToolboxPreview
-                blockIds={toolBoxItems}
-                categorized={isCategorized || toolboxState.categorizationShouldBeForced()} /> */}
-        </>
+export const useToolboxEdition = ({ autoSave = false }: { autoSave?: boolean } = {}) => {
+    const readChallenge = (): SerializedChallenge =>
+        LocalStorage.getCreatorChallenge() ?? defaultChallenge('Duba')
+
+    const [challenge, setChallenge] = useState<SerializedChallenge>(readChallenge)
+    const [toolBoxItems, setToolBoxItemsState] = useState<string[]>(challenge.toolbox.blocks)
+    const toolboxState = new ToolboxState(challenge, toolBoxItems)
+    const [isCategorized, setIsCategorizedState] = useState<boolean>(
+        challenge.toolbox.categorized || toolboxState.categorizationShouldBeForced()
     )
+
+    const saveToStorage = (items: string[], categorized: boolean) => {
+        const latest = readChallenge()
+        const nextState = new ToolboxState(latest, items)
+        latest.toolbox.blocks = items
+        latest.toolbox.categorized = categorized || nextState.categorizationShouldBeForced()
+        LocalStorage.saveCreatorChallenge(latest)
+        setChallenge(latest)
+    }
+
+    const setToolBoxItems = (items: string[]) => {
+        setToolBoxItemsState(items)
+        if (autoSave) {
+            saveToStorage(items, isCategorized)
+        }
+    }
+
+    const setIsCategorized = (val: boolean) => {
+        setIsCategorizedState(val)
+        if (autoSave) {
+            saveToStorage(toolBoxItems, val)
+        }
+    }
+
+    const reloadFromStorage = () => {
+        const latest = readChallenge()
+        const nextState = new ToolboxState(latest, latest.toolbox.blocks)
+        setChallenge(latest)
+        setToolBoxItemsState(latest.toolbox.blocks)
+        setIsCategorizedState(latest.toolbox.categorized || nextState.categorizationShouldBeForced())
+    }
+
+    const confirmChanges = () => {
+        saveToStorage(toolBoxItems, isCategorized)
+    }
+
+    return {
+        challenge,
+        toolboxState,
+        toolBoxItems,
+        setToolBoxItems,
+        isCategorized,
+        setIsCategorized,
+        reloadFromStorage,
+        confirmChanges,
+    }
 }
-// ─────────────────────────────────────────────────────────────────────────────
 
 export const ToolBoxEditor = () => {
-
-    const [contentHeight,] = useState(window.innerHeight * 0.7)
-
     const { t } = useTranslation('creator');
-    const { isSmallScreen } = useThemeContext()
-
-    const storageChallenge = LocalStorage.getCreatorChallenge()
-    const challenge: SerializedChallenge = storageChallenge ? storageChallenge : defaultChallenge('Duba')
-
-    const currentToolBox = challenge!.toolbox.blocks
-    const [toolBoxItems, setToolBoxItems] = useState(currentToolBox);
-    const toolboxState = new ToolboxState(challenge!, toolBoxItems)
     const [open, setOpen] = useState(false);
 
-    const currentIsCategorized = challenge!.toolbox.categorized
-    const [isCategorized, setIsCategorized] = useState(currentIsCategorized || toolboxState.categorizationShouldBeForced());
+    const {
+        challenge,
+        toolboxState,
+        toolBoxItems,
+        setToolBoxItems,
+        isCategorized,
+        setIsCategorized,
+        reloadFromStorage,
+        confirmChanges,
+    } = useToolboxEdition({ autoSave: false })
 
     const handleButtonClick = () => {
         if (!open) {
-            setToolBoxItems(currentToolBox)
+            reloadFromStorage()
             setOpen(true)
         }
     }
@@ -77,9 +130,7 @@ export const ToolBoxEditor = () => {
     }
 
     const handleOnConfirm = () => {
-        challenge!.toolbox.blocks = toolBoxItems
-        challenge!.toolbox.categorized = isCategorized || toolboxState.categorizationShouldBeForced()
-        LocalStorage.saveCreatorChallenge(challenge)
+        confirmChanges()
         setOpen(false)
     }
 
@@ -98,10 +149,15 @@ export const ToolBoxEditor = () => {
             noScrollable={true}
             dialogProps={{ maxWidth: "md" }}>
             <Stack direction="row">
-                <PBCard sx={{ display: "flex", maxWidth: isSmallScreen ? '50%' : 'inherit', flexDirection: "column", padding: "5px", maxHeight: `${contentHeight}px` }}>
-                    <CategorizedToggle toolboxState={toolboxState} isCategorized={isCategorized} setIsCategorized={setIsCategorized} />
-                    <BlocksSelector toolboxState={toolboxState} setToolBoxItems={setToolBoxItems} toolBoxItems={toolBoxItems} availableBlocks={availableBlocksFor(challenge!.scene.type)} />
-                </PBCard>
+                <ToolboxContent
+                    toolboxState={toolboxState}
+                    toolBoxItems={toolBoxItems}
+                    setToolBoxItems={setToolBoxItems}
+                    isCategorized={isCategorized}
+                    setIsCategorized={setIsCategorized}
+                    challenge={challenge}
+                    sx={{ maxHeight: '70vh' }}
+                />
                 <ToolboxPreview
                     blockIds={toolBoxItems}
                     categorized={isCategorized || toolboxState.categorizationShouldBeForced()} />
