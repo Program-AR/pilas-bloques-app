@@ -49,7 +49,7 @@ export const ThemeContext = createContext<ThemeContextType>({
     setDarkModeEnabled: () => { },
     simpleReadModeEnabled: false,
     setSimpleReadModeEnabled: () => { },
-    theme: createTheme({}),
+    theme: createTheme(getDesignTokens(false, false)),
     isSmallScreen: false,
     blocklyTheme: setBlocklyTheme(false)
 });
@@ -75,7 +75,7 @@ export const ThemeContextProvider: FC<PropsWithChildren> = ({ children }) => {
 
     }, [darkModeEnabled, simpleReadModeEnabled])
     
-    const isSmallScreen: boolean = useMediaQuery(theme.breakpoints.down('sm'));
+    const isSmallScreen: boolean = useMediaQuery(theme.breakpoints.down('md'));
 
 
     return (

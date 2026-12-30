@@ -127,7 +127,7 @@
 		"loginWarning": "Para obter o link do desafio você precisa fazer login."
 	},
 	"title": {
-		"title": "Escrevi o título do desafio para ",
+		"title": "Escreva o título do desafio para ",
 		"button": "Escrever título",
 		"input": "Título"
 	},
@@ -168,5 +168,20 @@
 		"prev": "Anterior",
 		"multipleInitialScenarios": "Cenários iniciais"
 	},
-	"importedChallengedHeader": "Desafio criado pela comunidade"
+	"importedChallengedHeader": "Desafio criado pela comunidade",
+	"drawer": {
+		"title": "Configuração",
+		"tabs": {
+			"scene": "CENÁRIO",
+			"blocks": "BLOCOS",
+			"info": "INFORMAÇÃO"
+		},
+		"scene": {
+			"scenarioLabel": "CENÁRIO {{current}} DE {{total}}"
+		},
+		"blocks": {
+			"title": "Blocos Disponíveis",
+			"subtitle": "Habilite as primitivas, estruturas e sensores para a caixa de ferramentas."
+		}
+	}
 }
