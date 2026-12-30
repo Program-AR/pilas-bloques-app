@@ -10,6 +10,13 @@ export type SceneGridProps = {
     styling?: CSSProperties
 }
 
+export const getGridWidthStyle = (rows: number, columns: number): CSSProperties => {
+    const safeRows = Math.max(1, rows)
+    const safeCols = Math.max(1, columns)
+    const widthPercent = Math.min(90, Math.round((safeCols / safeRows) * 65))
+    return { width: `${widthPercent}%`, maxWidth: '100%' }
+}
+
 export const SceneGrid = (props: SceneGridProps) => {
     const { currentMap } = useContext(CreatorContext)
 
@@ -17,8 +24,9 @@ export const SceneGrid = (props: SceneGridProps) => {
     const challenge: SerializedChallenge = storageChallenge ? storageChallenge : defaultChallenge('Duba')
 
     const sceneType: SceneType = challenge.scene.type
+    const defaultStyling = getGridWidthStyle(currentMap.length, currentMap[0]?.length ?? 1)
 
-    return <Stack justifyContent='flex-start' className={styles.grid} style={props.styling} data-testid="dummy-test-scene-grid">
+    return <Stack justifyContent='flex-start' className={styles.grid} style={{ ...defaultStyling, ...props.styling }} data-testid="dummy-test-scene-grid">
         {currentMap.map((row, i) =>
             <Stack key={i + row.join(',')} direction="row" data-testid="challenge-row">
                 {row.map((cellContent, j) =>

@@ -170,5 +170,20 @@
 		"prev": "Anterior",
 		"multipleInitialScenarios": "Escenarios iniciales"
 	},
-	"importedChallengedHeader": "Desafío creado por la comunidad"
+	"importedChallengedHeader": "Desafío creado por la comunidad",
+	"drawer": {
+		"title": "Configuración",
+		"tabs": {
+			"scene": "ESCENARIO",
+			"blocks": "BLOQUES",
+			"info": "INFORMACIÓN"
+		},
+		"scene": {
+			"scenarioLabel": "ESCENARIO {{current}} DE {{total}}"
+		},
+		"blocks": {
+			"title": "Bloques Disponibles",
+			"subtitle": "Habilitá las primitivas, estructuras y sensores para la caja de herramientas."
+		}
+	}
 }

@@ -1,14 +1,37 @@
 import { ThemeOptions } from "@mui/material";
 import { deepmerge } from '@mui/utils';
 
+declare module '@mui/material/styles' {
+    interface Palette {
+        accent: Palette['primary'];
+    }
+    interface PaletteOptions {
+        accent?: PaletteOptions['primary'];
+    }
+}
+
+declare module '@mui/material/Fab' {
+    interface FabPropsColorOverrides {
+        accent: true;
+    }
+}
+
 const commonTheme: ThemeOptions = {
-        shape: {
-            borderRadius: 10
-        },
-        typography: {
-            fontFamily: 'Nunito'
+    shape: {
+        borderRadius: 10
+    },
+    typography: {
+        fontFamily: 'Nunito'
+    },
+    palette: {
+        accent: {
+            main: '#613fd8',
+            light: '#8165e0',
+            dark: '#4628ab',
+            contrastText: '#ffffff',
         }
     }
+}
 
 const lightTheme: ThemeOptions = {
     typography: {
@@ -75,7 +98,7 @@ const darkTheme: ThemeOptions = {
         },
         MuiMobileStepper: {
             styleOverrides: {
-                dot:  ({ theme }) => ({
+                dot: ({ theme }) => ({
                     backgroundColor: theme.palette.primary.main
                 }),
                 dotActive: ({ theme }) => ({
@@ -87,5 +110,5 @@ const darkTheme: ThemeOptions = {
 
 }
 
-export const getDesignTokens = (darkModeEnabled: boolean, simpleReadModeEnabled: boolean): ThemeOptions => 
-      deepmerge( {typography: { allVariants: { textTransform: simpleReadModeEnabled ? 'uppercase': 'initial'}}}, deepmerge(darkModeEnabled ? darkTheme : lightTheme,commonTheme))
+export const getDesignTokens = (darkModeEnabled: boolean, simpleReadModeEnabled: boolean): ThemeOptions =>
+    deepmerge({ typography: { allVariants: { textTransform: simpleReadModeEnabled ? 'uppercase' : 'initial' } } }, deepmerge(darkModeEnabled ? darkTheme : lightTheme, commonTheme))

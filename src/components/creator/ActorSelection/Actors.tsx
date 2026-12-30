@@ -1,4 +1,4 @@
-import { Card, CardContent, darken, useMediaQuery, CardMedia, Stack, Typography } from "@mui/material"
+import { Card, CardContent, darken, CardMedia, Stack, Typography } from "@mui/material"
 import React, { MouseEvent, useState } from "react"
 import { Interests, Psychology, Place, FactCheck, SportsScore } from '@mui/icons-material'
 import { useNavigate } from "react-router-dom"
@@ -210,13 +210,11 @@ export const Actors = () => {
     const { t } = useTranslation("creator")
     const navigate = useNavigate()
     const actorState = new ActorState(actorsData)
-    const { theme } = useThemeContext()
+    const { theme, isSmallScreen } = useThemeContext()
     
     const [actors, setActors] = useState(actorState.getActors);
 
     const [actorSelected, setActorSelected] = useState(actorState.getActorSelected)
-
-    const isSmallScreen: boolean = useMediaQuery(theme.breakpoints.down('md'));
 
     const goToCreator = () => {
         LocalStorage.saveCreatorChallenge(defaultChallenge(actorSelected.actor.id, t("statement.defaultDescription")!, t("statement.defaultTitle")!))

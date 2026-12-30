@@ -1,16 +1,14 @@
-import { Stack, useMediaQuery } from "@mui/material"
+import { Stack } from "@mui/material"
 import { Header, HeaderText } from "../../header/Header"
 import { useTranslation } from "react-i18next"
 import styles from "./selection.module.css"
-import { BetaBadge } from "./../BetaBadge"
 import { Actors } from "./Actors"
 import { useThemeContext } from "../../../theme/ThemeContext"
 import { ChallengeInProgressDialog } from "./InProgressDialog"
 
 export const ActorSelection = () => {
 	const { t } = useTranslation("creator")
-    const { theme } = useThemeContext()
-    const isSmallScreen: boolean = useMediaQuery(theme.breakpoints.down('md'));
+    const { theme, isSmallScreen } = useThemeContext()
 
 	return (
         <Stack alignItems="center" height="inherit" sx={{backgroundColor: theme.palette.background.paper}}>

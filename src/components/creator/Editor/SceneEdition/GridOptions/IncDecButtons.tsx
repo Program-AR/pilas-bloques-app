@@ -1,4 +1,4 @@
-import { Stack, Typography, Button, ButtonGroup, useMediaQuery } from '@mui/material';
+import { Stack, Typography, Button, ButtonGroup } from '@mui/material';
 import { useThemeContext } from '../../../../../theme/ThemeContext';
 
 type IncDecButtonsProps = {

@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react'
 import { defaultChallenge, SerializedChallenge } from '../../../../components/serializedChallenge';
 import { LocalStorage } from '../../../../localStorage';
-import { SceneGrid } from '../../../../components/creator/Editor/SceneEdition/Grid/SceneGrid';
+import { getGridWidthStyle, SceneGrid } from '../../../../components/creator/Editor/SceneEdition/Grid/SceneGrid';
 import { renderWithContext } from '../../../testUtils';
 
 describe('Scene Grid', () => {
@@ -23,11 +23,11 @@ describe('Scene Grid', () => {
         localStorage.clear()
         renderWithContext(<SceneGrid />)
 
-        await screen.findByTestId("dummy-test-scene-grid")
+        const grid = await screen.findByTestId("dummy-test-scene-grid")
 
         expect((await getGridSize()).rows).toBe(3)
         expect((await getGridSize()).columns).toBe(3)
-
+        expect(grid).toHaveStyle({ width: '65%' })
     })
 
     test('Should set grid size according to local storage', async () => {
@@ -65,6 +65,12 @@ describe('Scene Grid', () => {
         await screen.findByTestId("dummy-test-scene-grid")
 
         expect(await getAmountFromChallenge('cell-image')).toBe(2)
+    })
+
+    test('Calculates proportional grid width and caps wide grids to avoid overflow', () => {
+        expect(getGridWidthStyle(3, 3)).toEqual({ width: '65%', maxWidth: '100%' })
+        expect(getGridWidthStyle(10, 3)).toEqual({ width: '20%', maxWidth: '100%' })
+        expect(getGridWidthStyle(1, 8)).toEqual({ width: '90%', maxWidth: '100%' })
     })
 
 })
