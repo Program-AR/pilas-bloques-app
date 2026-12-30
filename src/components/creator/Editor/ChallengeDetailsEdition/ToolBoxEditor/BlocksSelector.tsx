@@ -15,7 +15,7 @@ export const BlocksSelector = ({toolboxState, setToolBoxItems, availableBlocks, 
 		<>
 			<Box sx={{ justifyContent: "center",
                 width: '100%', 
-                overflowY: "scroll" }}>
+                overflowY: "auto" }}>
 				{categories.map((categoryName) => {
 					return (
 						<div key={categoryName}>

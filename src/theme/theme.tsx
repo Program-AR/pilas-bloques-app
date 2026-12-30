@@ -3,10 +3,16 @@ import { deepmerge } from '@mui/utils';
 
 declare module '@mui/material/styles' {
     interface Palette {
-        pilasBloques: Palette['primary'];
+        accent: Palette['primary'];
     }
     interface PaletteOptions {
-        pilasBloques?: PaletteOptions['primary'];
+        accent?: PaletteOptions['primary'];
+    }
+}
+
+declare module '@mui/material/Fab' {
+    interface FabPropsColorOverrides {
+        accent: true;
     }
 }
 
@@ -18,8 +24,10 @@ const commonTheme: ThemeOptions = {
         fontFamily: 'Nunito'
     },
     palette: {
-        pilasBloques: {
+        accent: {
             main: '#613fd8',
+            light: '#8165e0',
+            dark: '#4628ab',
             contrastText: '#ffffff',
         }
     }

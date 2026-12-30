@@ -1,6 +1,7 @@
 import { Box, Fab, Stack } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
-import { CSSProperties, useState } from "react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SceneTools } from "./SceneEdition/SceneTools";
 import { Scenarios } from "./SceneEdition/Grid/Scenarios";
 import { ConfigDrawer } from "./ConfigDrawer";
@@ -9,7 +10,7 @@ import { useThemeContext } from "../../../theme/ThemeContext";
 /**
  * VerticalEditorView
  *
- * Mobile layout for the challenge editor.
+ * Mobile & tablet layout for the challenge editor.
  * Renders:
  *  1. The interactive scene grid occupying the available height.
  *  2. A horizontally-scrollable tool bar at the bottom.
@@ -17,8 +18,8 @@ import { useThemeContext } from "../../../theme/ThemeContext";
  */
 export const VerticalEditorView = () => {
     const { theme } = useThemeContext()
+    const { t } = useTranslation('creator')
     const [drawerOpen, setDrawerOpen] = useState(false)
-    const [styleGrid, setStyleGrid] = useState<CSSProperties>({})
 
     return (
         <Stack
@@ -38,13 +39,16 @@ export const VerticalEditorView = () => {
                     flex: 1,
                     minHeight: 0,
                     width: '100%',
-                    overflow: 'hidden',
+                    overflowY: 'auto',
+                    overflowX: 'hidden',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                 }}
             >
-                <Scenarios styling={styleGrid} />
+                <Box sx={{ width: '100%', maxWidth: 560, display: 'flex' }}>
+                    <Scenarios />
+                </Box>
             </Box>
 
             {/* ── 2. Bottom area: horizontal tool bar + FAB ── */}
@@ -59,8 +63,9 @@ export const VerticalEditorView = () => {
             >
                 {/* Floating Action Button — pencil icon — placed directly above toolbar */}
                 <Fab
-                    color="primary"
-                    aria-label="configuración"
+                    color="accent"
+                    aria-label={t('drawer.title') ?? undefined}
+                    data-testid="config-drawer-fab"
                     onClick={() => setDrawerOpen(true)}
                     sx={{
                         position: 'absolute',
@@ -68,8 +73,11 @@ export const VerticalEditorView = () => {
                         bottom: 'calc(100% + 12px)',
                         zIndex: 10,
                         boxShadow: theme.shadows[6],
-                        backgroundColor: theme.palette.pilasBloques.main,
-                        color: theme.palette.pilasBloques.contrastText,
+                        backgroundColor: theme.palette.accent.main,
+                        color: theme.palette.accent.contrastText,
+                        '&:hover': {
+                            backgroundColor: theme.palette.accent.dark,
+                        },
                     }}
                 >
                     <EditIcon />
