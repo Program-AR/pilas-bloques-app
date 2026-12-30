@@ -46,13 +46,11 @@ export const CreatorEditor = () => {
 
 type EditorSubHeaderProps = {
   viewButton: React.ReactNode
-  reactViewButton?: React.ReactNode
 }
 
 export const EditorSubHeader = (props: EditorSubHeaderProps) =>
   <CreatorSubHeader>
     <DiscardChallengeButton />
     {props.viewButton}
-    {props.reactViewButton}
     <ShareButton />
   </CreatorSubHeader>

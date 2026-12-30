@@ -21,7 +21,6 @@ import { useThemeContext } from './theme/ThemeContext';
 import { SharedChallengeView } from './components/creator/SharedChallengeView';
 import { PilasBloquesApi } from './pbApi';
 import { ChallengeView } from './components/challengeView/ChallengeView';
-import { PBSession } from './pbSession';
 import { PBD_PATH, PBDView } from './components/pbd/PBDView'; // FIX TEMPORAL PBD
 
 const AnalyticsComponent = () => {
