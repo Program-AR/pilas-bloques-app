@@ -1,4 +1,4 @@
-import { Typography, useMediaQuery, CardMedia, Stack, CardActionArea, CardActionAreaProps, Tooltip } from "@mui/material";
+import { Typography, CardMedia, Stack, CardActionArea, CardActionAreaProps, Tooltip } from "@mui/material";
 import { PBCard } from "../../../PBCard";
 import { useThemeContext } from "../../../../theme/ThemeContext";
 

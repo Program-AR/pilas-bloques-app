@@ -6,7 +6,6 @@
  *   1. Borrar src/components/pbd/
  *   2. Borrar locales/{es-ar,en-us,pt-br}/pbd.json
  *   3. Quitar el import y la ruta PBD_PATH en src/App.tsx
- *   4. Quitar el import y <PBDHomeButton/> en src/components/home/Home.tsx
  */
 import { Header, HeaderText } from "../header/Header";
 import { Footer } from "../footer/Footer";

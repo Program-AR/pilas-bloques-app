@@ -15,9 +15,15 @@ type SceneViewProps = {
 // It should react and rerender only on changes to the scene descriptor.
 export const SceneView = ({ descriptor, onLoad }: SceneViewProps) => {
     const { theme, isSmallScreen } = useThemeContext()
-    const size = isSmallScreen ? { width: "200px", height: "243px" } :
-        useMediaQuery(theme.breakpoints.down('xl')) ? { width: "300px", height: "343px" } :
-            { width: "420px", height: "480px" }
+    const isPhoneScreen = useMediaQuery(theme.breakpoints.down('sm'))
+    const isDownXl = useMediaQuery(theme.breakpoints.down('xl'))
+    const size = isPhoneScreen
+        ? { width: "200px", height: "243px" }
+        : isSmallScreen
+            ? { width: "250px", height: "293px" }
+            : isDownXl
+                ? { width: "300px", height: "343px" }
+                : { width: "420px", height: "480px" }
 
     const [isLoading, setIsLoading] = useState(true)
 
