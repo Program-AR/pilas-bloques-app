@@ -170,5 +170,20 @@
     "prev": "Назад",
     "multipleInitialScenarios": "Початкові сценарії"
   },
-  "importedChallengedHeader": "Завдання від спільноти"
+  "importedChallengedHeader": "Завдання від спільноти",
+  "drawer": {
+    "title": "Налаштування",
+    "tabs": {
+      "scene": "СЦЕНА",
+      "blocks": "БЛОКИ",
+      "info": "ІНФОРМАЦІЯ"
+    },
+    "scene": {
+      "scenarioLabel": "СЦЕНА {{current}} З {{total}}"
+    },
+    "blocks": {
+      "title": "Доступні блоки",
+      "subtitle": "Увімкни примітиви, структури та датчики для панелі інструментів."
+    }
+  }
 }
